@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robô de XMLs — Escritório de Contabilidade</title>
+<meta name="description" content="Aplicativo de uso interno de escritório de contabilidade: com a autorização do vendedor, baixa os XMLs das notas fiscais emitidas pelo Faturador do Mercado Livre para conferência fiscal e escrituração.">
+<style>
+  :root { --pri:#1f4e79; --pri-clara:#e8f0f8; --texto:#1d2733; --suave:#5d6b7a; --borda:#dde3ea; --ok:#1e7d4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--texto); background:#f5f7fa; }
+  header { background:var(--pri); color:#fff; padding:36px 20px 30px; }
+  header .in, main { max-width:760px; margin:0 auto; }
+  header h1 { margin:0 0 6px; font-size:28px; }
+  header p { margin:0; opacity:.9; }
+  main { padding:24px 20px 48px; }
+  .card { background:#fff; border:1px solid var(--borda); border-radius:10px; padding:22px 24px; margin-bottom:18px; }
+  h2 { font-size:19px; margin:0 0 10px; color:var(--pri); }
+  ol, ul { padding-left:22px; margin:8px 0; }
+  li { margin:4px 0; }
+  .suave { color:var(--suave); font-size:14px; }
+  #autorizacao { display:none; border:2px solid var(--ok); }
+  #autorizacao h2 { color:var(--ok); }
+  .codigo { display:flex; gap:10px; align-items:center; margin:14px 0 6px; flex-wrap:wrap; }
+  .codigo code { flex:1; min-width:240px; font:15px Consolas, monospace; background:var(--pri-clara); border:1px solid var(--borda);
+                 border-radius:6px; padding:10px 12px; word-break:break-all; }
+  button { background:var(--pri); color:#fff; border:0; border-radius:6px; padding:10px 18px; font-size:15px; cursor:pointer; }
+  button:hover { filter:brightness(1.1); }
+  #erro { display:none; border:2px solid #b3261e; }
+  #erro h2 { color:#b3261e; }
+  footer { text-align:center; color:var(--suave); font-size:13px; padding:10px 20px 30px; }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Robô de XMLs</h1>
+  <p>Aplicativo de uso interno de escritório de contabilidade</p>
+</div></header>
+<main>
+  <section class="card" id="autorizacao">
+    <h2>Autorização concluída</h2>
+    <p>Obrigado! Copie o código abaixo e envie ao seu escritório de contabilidade.</p>
+    <div class="codigo"><code id="codigo"></code><button id="copiar" type="button">Copiar</button></div>
+    <p class="suave">O código vale poucos minutos e só pode ser usado uma vez. Se expirar, basta abrir de novo o link de autorização.</p>
+  </section>
+
+  <section class="card" id="erro">
+    <h2>A autorização não foi concluída</h2>
+    <p id="erroTexto"></p>
+  </section>
+
+  <section class="card">
+    <h2>O que este aplicativo faz</h2>
+    <p>Com a <strong>autorização do próprio vendedor</strong>, o aplicativo baixa os <strong>arquivos XML das notas fiscais</strong>
+      emitidas pelo Faturador do Mercado Livre (vendas, remessas para o Full e devoluções). Os arquivos são usados pelo escritório
+      de contabilidade responsável pela empresa para a <strong>conferência fiscal</strong> com a SEFAZ e para a
+      <strong>escrituração</strong>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Como funciona</h2>
+    <ol>
+      <li>O escritório envia ao cliente um link de autorização do Mercado Livre.</li>
+      <li>O cliente entra <strong>na página do próprio Mercado Livre</strong>, com o login dele, e clica em “Permitir”.
+        A senha do cliente nunca é compartilhada com o escritório.</li>
+      <li>O Mercado Livre devolve um código de autorização a esta página, que o cliente envia ao escritório.</li>
+      <li>A partir daí, o robô do escritório baixa os XMLs das notas fiscais do mês pela API oficial do Mercado Livre.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Privacidade e segurança</h2>
+    <ul>
+      <li>O acesso é <strong>somente de leitura</strong> das notas fiscais: o aplicativo não altera anúncios, pedidos, preços nem dados da conta.</li>
+      <li>Os arquivos ficam apenas no computador do escritório de contabilidade e não são compartilhados com terceiros.</li>
+      <li>O vendedor pode cancelar a autorização a qualquer momento no Mercado Livre, em Minha conta → Segurança → Aplicativos conectados.</li>
+    </ul>
+  </section>
+</main>
+<footer>Uso interno de escritório de contabilidade · Dúvidas: fale com o seu escritório de contabilidade.</footer>
+<script>
+  const p = new URLSearchParams(location.search);
+  if (p.get('code')) {
+    document.getElementById('autorizacao').style.display = 'block';
+    document.getElementById('codigo').textContent = p.get('code');
+    document.getElementById('copiar').onclick = async () => {
+      try { await navigator.clipboard.writeText(p.get('code')); }
+      catch (e) { const r = document.createRange(); r.selectNode(document.getElementById('codigo'));
+                  getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
+      document.getElementById('copiar').textContent = 'Copiado!';
+    };
+  } else if (p.get('error')) {
+    document.getElementById('erro').style.display = 'block';
+    document.getElementById('erroTexto').textContent =
+      'O Mercado Livre respondeu: ' + (p.get('error_description') || p.get('error')) + '. Peça ao escritório um novo link.';
+  }
+</script>
+</body>
+</html>
